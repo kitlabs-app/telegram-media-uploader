@@ -1,0 +1,15 @@
+[Unit]
+Description=Telegram Media Uploader
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/telegram-media-uploader
+EnvironmentFile=/opt/telegram-media-uploader/.env
+ExecStart=/opt/telegram-media-uploader/.venv/bin/python -m tg_media_uploader daemon --env-file /opt/telegram-media-uploader/.env
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
