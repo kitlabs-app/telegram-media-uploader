@@ -70,6 +70,94 @@ telegram-media-uploader/
 - Docker 与 Docker Compose
 - Linux `systemd`
 
+说明：
+
+- 生产部署默认面向 Linux
+- macOS 可以用于本地调试，但不适用 `systemd`
+- Windows 如果要使用，建议自行改造为计划任务或其他守护方式
+
+## 系统依赖安装
+
+上传器依赖的不只是 Python，本地还需要这些系统程序：
+
+- `python3`
+- `python3 -m venv` 所需模块
+- `pip`
+- `ffmpeg` / `ffprobe`
+- Docker
+- Docker Compose
+
+### Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip ffmpeg docker.io docker-compose-plugin
+sudo systemctl enable --now docker
+```
+
+### Fedora
+
+```bash
+sudo dnf install -y python3 python3-pip ffmpeg docker docker-compose
+sudo systemctl enable --now docker
+```
+
+### CentOS Stream / Rocky Linux / AlmaLinux / RHEL
+
+这类系统通常需要先准备 `ffmpeg` 的额外仓库：
+
+```bash
+sudo dnf install -y epel-release dnf-plugins-core
+sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true
+sudo dnf install -y https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm
+sudo dnf install -y python3 python3-pip ffmpeg docker docker-compose-plugin
+sudo systemctl enable --now docker
+```
+
+### Arch Linux
+
+```bash
+sudo pacman -S --needed python python-pip ffmpeg docker docker-compose
+sudo systemctl enable --now docker
+```
+
+### macOS
+
+macOS 仅建议用于本地调试，不适合作为本文档里的 `systemd` 生产部署方式。
+
+```bash
+brew install python ffmpeg docker docker-compose
+```
+
+## Python venv 安装与使用
+
+这个项目默认使用 `python3 -m venv` 创建独立虚拟环境。
+
+### 手动创建虚拟环境
+
+```bash
+cd telegram-media-uploader
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+### 如果 `python3 -m venv` 报错
+
+常见原因是系统里没装对应的 `venv` 模块。
+
+- Ubuntu / Debian：安装 `python3-venv`
+- Fedora：通常 `python3` 自带即可
+- CentOS / Rocky / Alma / RHEL：通常 `python3` 自带即可
+- Arch：安装 `python`
+
+如果你希望直接使用仓库自带脚本，也可以执行：
+
+```bash
+./scripts/install_venv.sh
+```
+
 ## 快速开始
 
 ### 1. 克隆后安装 Python 虚拟环境
@@ -126,6 +214,7 @@ sudo journalctl -u tg-media-uploader.service -f
 - 源目录是否存在
 - Telegram Bot API 是否可访问
 - `ffmpeg` / `ffprobe` 是否可用
+- Python 虚拟环境中的依赖是否已安装
 
 ```bash
 tg-media-uploader check --env-file .env
@@ -211,6 +300,8 @@ tg-media-uploader daemon --env-file .env
 - 确认 `.env` 中的 `UPLOADER_SOURCE_DIR` 存在
 - 确认 `UPLOADER_TELEGRAM_API_BASE` 指向可访问的本地 Bot API
 - 确认 `ffmpeg` 和 `ffprobe` 在 `PATH` 中
+- 确认已经执行过 `python3 -m venv .venv` 或 `./scripts/install_venv.sh`
+- 确认当前已激活 `.venv`
 
 ### 上传时报 Telegram 错误
 
